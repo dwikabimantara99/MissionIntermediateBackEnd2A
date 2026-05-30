@@ -1,0 +1,260 @@
+{
+  "info": {
+    "_postman_id": "d56c75c1-61bb-4ca6-9a75-5ec2de62bd4e",
+    "name": "Edu Course Mission 2 API",
+    "description": "Postman collection untuk menguji REST API Edu Course Mission 2: GET, POST, PATCH, dan DELETE.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('API is running', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.message).to.eql('Edu Course API is running');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 - Get All Courses",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('response contains course list', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data).to.be.an('array');",
+              "  pm.expect(json.data.length).to.be.above(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/course",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "course"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 - Get Course By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('response contains one course', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data).to.be.an('object');",
+              "  pm.expect(json.data.id).to.eql(Number(pm.collectionVariables.get('courseId')));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/course/{{courseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "course",
+            "{{courseId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 - Create Course",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status code is 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('course is created', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data).to.be.an('object');",
+              "  pm.expect(json.data.id).to.be.a('number');",
+              "  pm.collectionVariables.set('createdCourseId', json.data.id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category_id\": 1,\n  \"tutor_id\": 1,\n  \"title\": \"Belajar API Testing dengan Postman {{$timestamp}}\",\n  \"slug\": \"belajar-api-testing-postman-{{$timestamp}}\",\n  \"description\": \"Kelas praktik membuat dan menguji REST API.\",\n  \"price\": 99000,\n  \"level\": \"beginner\",\n  \"thumbnail_url\": \"https://example.com/images/postman-api.jpg\",\n  \"status\": \"published\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/course",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "course"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 - Update Created Course",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('course is updated', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.id).to.eql(Number(pm.collectionVariables.get('createdCourseId')));",
+              "  pm.expect(json.data.price).to.eql(129000);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Belajar API Testing dengan Postman Updated\",\n  \"price\": 129000,\n  \"status\": \"published\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/course/{{createdCourseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "course",
+            "{{createdCourseId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 - Delete Created Course",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('course is deleted', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.message).to.eql('Course deleted successfully');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/course/{{createdCourseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "course",
+            "{{createdCourseId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "courseId",
+      "value": "1"
+    },
+    {
+      "key": "createdCourseId",
+      "value": ""
+    }
+  ]
+}
